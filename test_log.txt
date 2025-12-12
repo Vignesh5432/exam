@@ -1,0 +1,4 @@
+Testing login for: TEST001
+Status Code: 200
+Response Body: {"success": true, "message": "Login successful", "data": {"faculty_id": "TEST001", "name": "Test Faculty", "department": "CSE"}, "redirect_url": "/api/faculty/dashboard/"}
+Traceback (most recent call last):

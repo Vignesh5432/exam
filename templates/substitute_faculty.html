@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Substitutes{% endblock %}
+
+{% block content %}
+
+<div class="sub-wrapper">
+
+    <!-- Top Right Logo -->
+    <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
+        alt="College Logo">
+
+    <!-- Glass Container -->
+    <div class="glass-card">
+        <h2 class="sub-heading">Alternative History</h2>
+        <p class="sub-text">View your substitute assignments and reasons</p>
+
+        {% if substitutions %}
+        <div style="overflow-x: auto;">
+            <table class="sub-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Hall</th>
+                        <th>Session</th>
+                        <th>Substitute Faculty</th>
+                        <th>Department</th>
+                        <th>Reason Given</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in substitutions %}
+                    <tr>
+                        <td>{{ row.exam_date }}</td>
+                        <td>{{ row.hall_number }}</td>
+                        <td>{{ row.session }}</td>
+                        <td>{{ row.substitute_faculty_name }}</td>
+                        <td>{{ row.department }}</td>
+                        <td style="font-style:italic; color:#ddd;">{{ row.reason }}</td>
+                        <td>
+                            <span class="status-confirmed">✔ Confirmed</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #999; padding: 40px; font-size: 18px;">
+            No substitute assignments found.<br>
+            Substitutions will appear here when you mark yourself as "Not Available" with a reason.
+        </p>
+        {% endif %}
+    </div>
+
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #0800ff, #ffffff);
+        font-family: "sans-serif", sans-serif;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    /* Wrapper - horizontally centered, consistent with other templates */
+    .sub-wrapper {
+        width: 85%;
+        max-width: 1000px;
+        margin: 60px auto;
+        text-align: center;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    /* Top Right Logo */
+    .top-right-logo {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        width: 180px;
+        border-radius: 10px;
+        z-index: 10;
+    }
+
+    /* Glass Card */
+    .glass-card {
+        backdrop-filter: blur(18px);
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 50px 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        transition: .2s;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Page Heading */
+    .sub-heading {
+        font-size: 42px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0 0 12px 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Subtitle */
+    .sub-text {
+        font-size: 18px;
+        opacity: .95;
+        color: #f0f0f0;
+        margin: 0 0 30px 0;
+    }
+
+    /* Table Styling */
+    .sub-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .sub-table thead {
+        background: rgba(102, 126, 234, 0.25);
+    }
+
+    .sub-table th {
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #fff;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.5);
+        font-size: 14px;
+    }
+
+    .sub-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f0f0f0;
+        font-size: 13px;
+    }
+
+    .sub-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.06);
+        transition: .2s ease;
+    }
+
+    .sub-table strong {
+        color: #fff;
+        font-weight: 700;
+    }
+
+    /* Status Badges */
+    .status-confirmed {
+        background: #2ecc71;
+        color: white;
+        padding: 6px 14px;
+        border-radius: 15px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background: #f1c40f;
+        color: black;
+        padding: 6px 14px;
+        border-radius: 15px;
+        font-weight: 600;
+    }
+
+    .status-cancelled {
+        background: #e74c3c;
+        color: white;
+        padding: 6px 14px;
+        border-radius: 15px;
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .sub-wrapper {
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        .glass-card {
+            padding: 30px 20px;
+        }
+
+        .sub-heading {
+            font-size: 32px;
+        }
+
+        .sub-table th {
+            font-size: 12px;
+            padding: 12px 8px;
+        }
+
+        .sub-table td {
+            font-size: 12px;
+            padding: 10px 8px;
+        }
+
+        .top-right-logo {
+            width: 140px;
+        }
+    }
+</style>
+
+{% endblock %}

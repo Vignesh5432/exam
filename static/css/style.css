@@ -1,0 +1,137 @@
+body {
+    margin: 0;
+    font-family: "sans-serif", sans-serif;
+    background: #f4f7fb;
+}
+
+.layout {
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: linear-gradient(180deg, #0800ff, #060077);
+    color: white;
+    padding: 20px;
+}
+.logo {
+    text-align: center;
+    font-size: 40px;
+    margin-bottom: 30px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    text-decoration: none;
+    color: white;
+    border-radius: 6px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: rgb(154, 133, 248);
+}
+
+.logout {
+    margin-top: 40px;
+    background: #ff0000;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 30px;
+}
+
+/* PAGE TITLE */
+.page-title {
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #2a5298;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* STATUS BADGE */
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #2ecc71;
+    color: white;
+}
+
+/* NO DATA */
+.no-data {
+    text-align: center;
+    color: gray;
+    margin-top: 20px;
+}
+/* ========== STATUS DASHBOARD ========== */
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.status-card {
+    padding: 30px;
+    border-radius: 14px;
+    color: white;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease;
+}
+
+.status-card:hover {
+    transform: translateY(-5px);
+}
+
+.status-card p {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-top: 10px;
+}
+
+/* Soft professional colors */
+.status-card.confirmed {
+    background: linear-gradient(135deg, #1abc9c, #16a085);
+}
+
+.status-card.pending {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+}
+
+.status-card.cancelled {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
