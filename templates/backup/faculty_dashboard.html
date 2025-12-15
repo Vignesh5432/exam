@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dash-wrapper">
+
+    <!-- Top Right Logo -->
+    <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
+        alt="College Logo">
+
+
+
+    <div class="glass-card">
+        <h2 class="dash-heading">Faculty Dashboard - My Allocations</h2>
+
+        <!-- TODAY'S DUTY SECTION -->
+        {% if today_duty %}
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 12px; margin-bottom: 25px; color: white;">
+            <h3 style="margin-bottom: 15px; font-size: 20px;">📅 Today's Duty ({{ today|date:"d M Y" }})</h3>
+            
+            {% if today_duty.type == 'Squad' %}
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Duty Type</p>
+                    <p style="font-size: 18px; font-weight: bold;">Squad Duty</p>
+                </div>
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Coverage</p>
+                    <p style="font-size: 18px; font-weight: bold;">{{ today_duty.hall }}</p>
+                </div>
+            </div>
+            {% else %}
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Hall Number</p>
+                    <p style="font-size: 18px; font-weight: bold;">{{ today_duty.hall }}</p>
+                </div>
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Session</p>
+                    <p style="font-size: 18px; font-weight: bold;">{{ today_duty.session }}</p>
+                </div>
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Total Students</p>
+                    <p style="font-size: 18px; font-weight: bold;">{{ today_duty.total_students }}</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Course Code</p>
+                    <p style="font-size: 16px; font-weight: bold;">{{ today_duty.course_code }}</p>
+                </div>
+                <div>
+                    <p style="opacity: 0.8; font-size: 14px;">Course Name</p>
+                    <p style="font-size: 16px; font-weight: bold;">{{ today_duty.course_name }}</p>
+                </div>
+            </div>
+            <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px;">
+                <p style="opacity: 0.8; font-size: 14px; margin-bottom: 5px;">Duty Status</p>
+                <p style="font-size: 16px; font-weight: bold;">
+                    {% if today_duty.is_substituted %}
+                    <span style="color: #f1c40f;">⚠️ Substituted by {{ today_duty.substitute }}</span><br>
+                    <span style="font-size: 14px; opacity: 0.9;">Reason: {{ today_duty.unavailable_reason }}</span>
+                    {% else %}
+                    <span style="color: #2ecc71;">✅ {{ today_duty.duty_status }}</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% if not is_senior %}
+            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                <a href="{% url 'student_hall_seating' %}" 
+                   style="flex: 1; background: rgba(255,255,255,0.2); color: white; padding: 10px; border-radius: 8px; text-decoration: none; text-align: center; font-weight: 600;">
+                    👥 View Student Seating
+                </a>
+                <a href="{% url 'substitute_faculty' %}" 
+                   style="flex: 1; background: rgba(255,255,255,0.2); color: white; padding: 10px; border-radius: 8px; text-decoration: none; text-align: center; font-weight: 600;">
+                    🔄 Manage Substitution
+                </a>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% else %}
+        <div style="background: rgba(241, 196, 15, 0.2); padding: 25px; border-radius: 12px; margin-bottom: 25px; border: 2px solid rgba(241, 196, 15, 0.5);">
+            <h3 style="color: #f1c40f; margin-bottom: 10px;">📅 Today's Duty ({{ today|date:"d M Y" }})</h3>
+            <p style="color: #eee; font-size: 16px;">
+                {% if is_senior %}
+                No Squad Duty assigned today.
+                {% else %}
+                No invigilation duty assigned today.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Allocation Summary Stats -->
+        {% if is_senior %}
+        <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px; text-align:center; margin-bottom:30px; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="color:#2ecc71; margin-bottom: 10px;">HOD/Senior Faculty Dashboard</h3>
+            <p style="font-size: 14px; color: #bbb;">You have {{ stats.total }} squad duty assignments in your schedule.</p>
+        </div>
+        {% else %}
+        <!-- Regular faculty stats -->
+        <div class="stats-container"
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+            <div class="stat-box"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px; border-radius: 8px; color: white; text-align: center;">
+                <h4>Total Allocations</h4>
+                <p style="font-size: 28px; font-weight: bold;">{{ stats.total }}</p>
+            </div>
+            <div class="stat-box"
+                style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 15px; border-radius: 8px; color: white; text-align: center;">
+                <h4>Confirmed</h4>
+                <p style="font-size: 28px; font-weight: bold;">{{ stats.confirmed }}</p>
+            </div>
+
+            <div class="stat-box"
+                style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 15px; border-radius: 8px; color: white; text-align: center;">
+                <h4>Pending</h4>
+                <p style="font-size: 28px; font-weight: bold;">{{ stats.pending }}</p>
+            </div>
+        </div>
+        {% endif %} <!-- End if is_senior -->
+
+        <div class="card-header">
+            <h3>Hall Assignments & Student Distribution</h3>
+        </div>
+
+        {% if allocations %}
+        <div style="overflow-x: auto;">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Hall</th>
+                        <th>Floor</th>
+                        <th>Exam Date</th>
+                        <th>Session</th>
+                        <th>Faculty Assigned</th>
+                        <th>Capacity</th>
+                        <th>Dept Distribution</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for alloc in allocations %}
+                    <tr>
+                        <td><strong>{{ alloc.hall_number }}</strong></td>
+                        <td>{{ alloc.floor_number }}</td>
+                        <td>{{ alloc.exam_date }}</td>
+                        <td><span class="badge"
+                                style="background: #667eea; color: white; padding: 4px 8px; border-radius: 4px;">{{
+                                alloc.session | upper }}</span></td>
+                        <td>{{ alloc.faculty_assigned }}</td>
+                        <td>{{ alloc.capacity }}</td>
+                        <td>
+                            {% if alloc.dept_distribution %}
+                            {% for dept, count in alloc.dept_distribution.items %}
+                            <span
+                                style="display: inline-block; background: #050505; padding: 2px 6px; margin: 2px; border-radius: 3px; font-size: 12px;">{{
+                                dept }}: {{ count }}</span>
+                            {% endfor %}
+                            {% else %}
+                            <span style="color: #999;">No students</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #999; padding: 20px;">No allocations found for this faculty member.</p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+    /* GLOBAL */
+    body {
+        background: linear-gradient(135deg, #0800ff, #ffffff);
+        font-family: "sans-serif", sans-serif;
+        min-height: 100vh;
+    }
+
+    /* Layout Wrapper */
+    .dash-wrapper {
+        width: 85%;
+        max-width: 1000px;
+        margin: 60px auto;
+        text-align: center;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    /* Top Right Logo */
+    .top-right-logo {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        width: 180px;
+        border-radius: 10px;
+        z-index: 10;
+    }
+
+    /* Title */
+    .dash-heading {
+        text-align: center;
+        font-size: 42px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 12px 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Glass Card */
+    .glass-card {
+        backdrop-filter: blur(18px);
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 50px 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        color: #fff;
+        transition: .2s;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Card Header */
+    .card-header h3 {
+        font-size: 25px;
+        font-weight: 600;
+        margin: 0 auto 25px auto;
+        /* horizontally centered, bottom margin remains */
+        color: #ffffff;
+        opacity: .95;
+        text-align: center;
+        /* centers text inside the container */
+    }
+
+    /* Table Styling */
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .dash-table thead {
+        background: rgba(102, 126, 234, 0.25);
+    }
+
+    .dash-table thead th {
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #fff;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.5);
+        font-size: 14px;
+    }
+
+    .dash-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f0f0f0;
+        font-size: 13px;
+    }
+
+    .dash-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.06);
+        transition: .2s ease;
+    }
+
+    .dash-table strong {
+        color: #fff;
+        font-weight: 700;
+    }
+
+    /* Status Chips */
+    .tag {
+        padding: 7px 15px;
+        border-radius: 25px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .confirm {
+        background: #2ecc71;
+    }
+
+    .wait {
+        background: #f1c40f;
+        color: #000;
+    }
+
+    .cancel {
+        background: #e74c3c;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dash-wrapper {
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        .glass-card {
+            padding: 30px 20px;
+        }
+
+        .dash-heading {
+            font-size: 32px;
+        }
+
+        .stats-container {
+            grid-template-columns: 1fr !important;
+        }
+
+        .dash-table th {
+            font-size: 12px;
+            padding: 12px 8px;
+        }
+
+        .dash-table td {
+            font-size: 12px;
+            padding: 10px 8px;
+        }
+
+        .top-right-logo {
+            width: 140px;
+        }
+    }
+</style>
+
+{% endblock %}

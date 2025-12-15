@@ -16,5 +16,16 @@ urlpatterns = [
     path('admin/upload/', views.upload_csv, name='upload_csv'),
     path('admin/generate-seating/', views.generate_seating_api, name='generate_seating'),
     path('admin/refresh-allocation/', views.refresh_allocation, name='refresh_allocation'),
+    path('admin/upload_faculty_data/', views.upload_faculty_data, name='upload_faculty_data'),
+    path('admin/faculty_assignments/', views.faculty_assignments_view, name='faculty_assignments_view'),
+    path('admin/department_faculty_count/', views.department_faculty_count_page, name='department_faculty_count_page'),
+    path('admin/fetch_department_faculty/', views.fetch_department_faculty, name='fetch_department_faculty'),
     path('admin/logout/', views.admin_logout, name='admin_logout'),
+    
+    # New Admin Module URLs
+    path('api/admin/upload-student-seating/', views.upload_student_seating, name='upload_student_seating'),
+    path('api/admin/activate-dataset/', views.activate_dataset, name='activate_dataset'),
+    path('api/admin/refresh-allocation/', views.refresh_allocation_new, name='refresh_allocation_new'),
+    path('admin/view-faculty-assignments/', views.view_faculty_assignments_page, name='view_faculty_assignments_page'),
+    path('admin/manage-faculty-data/', views.manage_faculty_data_page, name='manage_faculty_data_page'),
 ]

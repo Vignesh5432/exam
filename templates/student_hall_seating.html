@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Student Hall Seating{% endblock %}
+
+{% block content %}
+
+<div class="page-wrapper">
+    <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
+        alt="College Logo">
+
+    <div class="content-card">
+        <h1 class="page-heading">Student Hall Seating</h1>
+        <p class="page-subtitle">Students assigned to your hall for today</p>
+
+        {% if hall_info %}
+        <div class="info-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="info-item">
+                <div class="info-label">Hall Number</div>
+                <div class="info-value">{{ hall_info.hall_number }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Session</div>
+                <div class="info-value">{{ hall_info.session }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Total Students</div>
+                <div class="info-value" style="color: #1e40af;">{{ hall_info.total_students }}</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if students %}
+    <div class="table-container">
+        <h3>Student Seating Arrangement</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Seat No.</th>
+                    <th>Roll Number</th>
+                    <th>Student Name</th>
+                    <th>Course Code</th>
+                    <th>Course Name</th>
+                    <th>Department</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><strong>{{ student.exam_seat_number }}</strong></td>
+                    <td>{{ student.register_no }}</td>
+                    <td>{{ student.student_name }}</td>
+                    <td>{{ student.course_code }}</td>
+                    <td>{{ student.course_title }}</td>
+                    <td><span class="badge" style="background: #dbeafe; color: #1e40af;">{{ student.department }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif hall_info %}
+    <div class="content-card">
+        <p class="no-data">No students assigned to this hall yet.</p>
+    </div>
+    {% else %}
+    <div class="content-card">
+        <div class="alert-warning">
+            <p style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">📋 No Hall Assigned Today</p>
+            <p style="margin: 0;">You have no student hall seating assigned for today ({{ today|date:"d M Y" }}).</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="content-card" style="text-align: center;">
+        <a href="{% url 'faculty_dashboard' %}" class="btn btn-primary">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+
+{% endblock %}

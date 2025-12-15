@@ -85,13 +85,21 @@ def shuffle_students_for_room(students, departments):
     return shuffled
 
 
-def generate_seating_arrangement(selected_rooms):
+def generate_seating_arrangement(selected_rooms, dataset=None):
     """
     Allocates seats ensuring each room has only 2-3 departments maximum.
     Students from the same 2-3 departments alternate within each room.
+    
+    Args:
+        selected_rooms: List of Room objects available for allocation
+        dataset: Optional Dataset object (for backward compatibility)
     """
     # Get all students that haven't been allocated yet
-    all_students = list(ExamRecord.objects.filter(exam_hall_number='Pending'))
+    # If dataset is provided, filter by it; otherwise get all pending
+    if dataset:
+        all_students = list(ExamRecord.objects.filter(exam_hall_number='Pending', dataset=dataset))
+    else:
+        all_students = list(ExamRecord.objects.filter(exam_hall_number='Pending'))
     
     if not all_students:
         return {'total_allocated': 0, 'allocations': []}

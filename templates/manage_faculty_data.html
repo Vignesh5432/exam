@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Faculty Data - Exam Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 16px 24px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1e293b;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            color: #1e40af;
+        }
+
+        .info-box h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box code {
+            background: #bfdbfe;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .dataset-location {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .dataset-location h2 {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .dataset-location p {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .department-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dept-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .dept-tab:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        .dept-tab.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .faculty-table {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .instructions {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+            color: #92400e;
+        }
+
+        .instructions h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        KG KITE EXAM PORTAL - FACULTY DATA MANAGEMENT
+    </div>
+
+    <div class="container">
+        <a href="/api/admin/dashboard/" class="back-btn">← Back to Dashboard</a>
+
+        <h1 class="page-title">Faculty Master Dataset Management</h1>
+
+        <div class="info-box">
+            <h3>📊 Faculty Dataset Information</h3>
+            <p>This page allows you to manage the faculty master dataset. The dataset is stored in an Excel file with separate worksheets for each department.</p>
+            <p><strong>Dataset Location:</strong> <code>D:\integration\FACULTY_DATASET (1).xlsx</code></p>
+        </div>
+
+        <div class="instructions">
+            <h3>📝 How to Manage Faculty Data</h3>
+            <ul>
+                <li><strong>To Add Faculty:</strong> Open the Excel file → Go to the respective department worksheet → Add a new row with all required fields</li>
+                <li><strong>To Edit Faculty:</strong> Open the Excel file → Find the faculty member → Update their information</li>
+                <li><strong>To Delete Faculty:</strong> Open the Excel file → Delete the faculty row (e.g., for resigned staff)</li>
+                <li><strong>After Changes:</strong> Save the Excel file → Restart the server OR re-sync the dataset from admin panel</li>
+            </ul>
+        </div>
+
+        <div class="dataset-location">
+            <h2>📁 Dataset File Location</h2>
+            <p><strong>Path:</strong> D:\integration\FACULTY_DATASET (1).xlsx</p>
+            <p><strong>Structure:</strong> The file contains 9 worksheets, one for each department:</p>
+            <ul style="list-style: none; padding: 0; margin-top: 12px;">
+                <li style="padding: 4px 0;">• <strong>AIML</strong> - Artificial Intelligence & Machine Learning</li>
+                <li style="padding: 4px 0;">• <strong>CYS</strong> - Cyber Security</li>
+                <li style="padding: 4px 0;">• <strong>AIDS</strong> - Artificial Intelligence & Data Science</li>
+                <li style="padding: 4px 0;">• <strong>CSE</strong> - Computer Science & Engineering</li>
+                <li style="padding: 4px 0;">• <strong>MECH</strong> - Mechanical Engineering</li>
+                <li style="padding: 4px 0;">• <strong>ECE</strong> - Electronics & Communication Engineering</li>
+                <li style="padding: 4px 0;">• <strong>CSBS</strong> - Computer Science & Business Systems</li>
+                <li style="padding: 4px 0;">• <strong>MBA</strong> - Master of Business Administration</li>
+                <li style="padding: 4px 0;">• <strong>S&H</strong> - Science & Humanities</li>
+            </ul>
+        </div>
+
+        <div class="dataset-location">
+            <h2>📋 Required Columns in Excel</h2>
+            <p>Each department worksheet must contain the following columns:</p>
+            <ul style="list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                <li style="padding: 4px 0;">• <strong>S.NO</strong> - Serial Number</li>
+                <li style="padding: 4px 0;">• <strong>EMP CODE</strong> - Employee Code</li>
+                <li style="padding: 4px 0;">• <strong>NAME</strong> - Faculty Name</li>
+                <li style="padding: 4px 0;">• <strong>GENDER</strong> - Gender</li>
+                <li style="padding: 4px 0;">• <strong>DEPT</strong> - Department</li>
+                <li style="padding: 4px 0;">• <strong>DESIGNATION</strong> - Designation</li>
+                <li style="padding: 4px 0;">• <strong>DOJ</strong> - Date of Joining</li>
+                <li style="padding: 4px 0;">• <strong>MOBILE NUMBER</strong> - Mobile Number</li>
+                <li style="padding: 4px 0;">• <strong>KITE MAIL ID</strong> - Email ID</li>
+            </ul>
+        </div>
+
+        {% if faculty_by_dept %}
+        <h2 style="margin: 32px 0 16px 0; color: #1e293b;">Current Faculty List by Department</h2>
+        
+        <div class="department-tabs">
+            {% for dept in departments %}
+            <div class="dept-tab {% if forloop.first %}active{% endif %}" onclick="showDepartment('{{ dept }}')">
+                {{ dept }}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% for dept, faculty_list in faculty_by_dept.items %}
+        <div class="faculty-table dept-content" id="dept-{{ dept }}" style="{% if not forloop.first %}display: none;{% endif %}">
+            <h3 style="margin-bottom: 16px; color: #1e293b;">{{ dept }} Department - {{ faculty_list|length }} Faculty</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Designation</th>
+                        <th>Date of Joining</th>
+                        <th>Mobile Number</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faculty in faculty_list %}
+                    <tr>
+                        <td>{{ faculty.employee_code }}</td>
+                        <td><strong>{{ faculty.name }}</strong></td>
+                        <td>{{ faculty.gender }}</td>
+                        <td>{{ faculty.designation }}</td>
+                        <td>{{ faculty.date_of_joining|date:"Y-m-d" }}</td>
+                        <td>{{ faculty.mobile_number|default:"N/A" }}</td>
+                        <td>{{ faculty.email|default:"N/A" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="faculty-table">
+            <div class="no-data">
+                <p>No faculty data loaded yet.</p>
+                <p>Please ensure the faculty dataset Excel file is available and properly formatted.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function showDepartment(dept) {
+            // Hide all department content
+            document.querySelectorAll('.dept-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.dept-tab').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected department
+            document.getElementById('dept-' + dept).style.display = 'block';
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

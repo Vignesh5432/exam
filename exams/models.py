@@ -27,6 +27,15 @@ class Dataset(models.Model):
         default=True,
         help_text='Whether this dataset is currently active'
     )
+    is_active_for_students = models.BooleanField(
+        default=False,
+        help_text='Whether student/faculty can view this dataset - controlled by admin Active button'
+    )
+    activated_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text='When this dataset was activated for students/faculty'
+    )
     description = models.TextField(
         blank=True,
         null=True,

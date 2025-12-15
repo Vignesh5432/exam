@@ -513,16 +513,29 @@
             <!-- Admin Controls -->
             <div class="admin-controls">
                 <h3>Admin Controls</h3>
-                <button class="action-btn" onclick="document.getElementById('csvFile').click()">
-                    📤 Upload Student CSV
+                <button class="action-btn" onclick="document.getElementById('excelFile').click()">
+                    📤 Upload Student Seating
                 </button>
-                <input type="file" id="csvFile" accept=".csv" style="display: none;" onchange="uploadCSV()" />
-                <button class="action-btn" onclick="generateSeating()">🎯 Generate Seating Plan</button>
+                <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;" onchange="uploadStudentSeating()" />
+                
+                <button class="action-btn" onclick="openDepartmentFacultyCount()" style="background: #06b6d4;">
+                    🏢 Department & Count of Faculty
+                </button>
+                
+                <button class="action-btn" id="activeBtn" onclick="activateDataset()" style="background: #10b981;" disabled>
+                    ✅ Active
+                </button>
+                
+                <button class="action-btn" onclick="viewFacultyAssignments()" style="background: #8b5cf6;">
+                    📋 View Faculty Assignments
+                </button>
+                
                 <button class="action-btn" onclick="refreshAllocation()" style="background: #f59e0b;">
                     🔄 Refresh Allocation
                 </button>
-                <button class="action-btn" onclick="viewSeatingLayout()" style="background: #10b981;">
-                    👁️ View Seating Layout
+                
+                <button class="action-btn" onclick="manageFacultyData()" style="background: #6366f1;">
+                    👨‍🏫 Faculty Data
                 </button>
             </div>
         </div>
@@ -703,8 +716,9 @@
             }
         }
 
-        async function uploadCSV() {
-            const fileInput = document.getElementById('csvFile');
+        // Upload Student Seating Excel
+        async function uploadStudentSeating() {
+            const fileInput = document.getElementById('excelFile');
             const file = fileInput.files[0];
             if (!file) return;
 
@@ -712,49 +726,74 @@
             formData.append('file', file);
 
             try {
-                const response = await fetch('/api/admin/upload/', {
+                showMessage('Uploading student seating...', 'info');
+                const response = await fetch('/api/admin/upload-student-seating/', {
                     method: 'POST',
                     credentials: 'include',
                     body: formData
                 });
 
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server returned non-JSON response. Please check if you are logged in as admin.');
+                }
+
                 const data = await response.json();
-                if (data.success) {
-                    showMessage(data.message || 'CSV uploaded successfully', 'success');
+                // Support both 'status' and 'success' format
+                const isSuccess = data.status === 'success' || data.success === true;
+                const errorMessage = data.message || data.error || 'Upload failed';
+                
+                if (isSuccess) {
+                    showMessage(data.message || 'Student seating uploaded successfully. You can now assign faculty.', 'success');
+                    // Enable the Active button
+                    document.getElementById('activeBtn').disabled = false;
                 } else {
-                    showMessage(data.error || 'Upload failed', 'error');
+                    showMessage(errorMessage, 'error');
                 }
             } catch (error) {
-                showMessage('Network error', 'error');
+                console.error('Upload error:', error);
+                showMessage('Upload error: ' + error.message, 'error');
             }
 
             fileInput.value = '';
         }
 
-        async function generateSeating() {
-            if (!confirm('Generate seating arrangement for all selected rooms?')) return;
+        // Activate Dataset
+        async function activateDataset() {
+            if (!confirm('Once activated, students and faculty will be able to view the data. This action can only be done once per upload. Continue?')) return;
 
             try {
-                const response = await fetch('/api/admin/generate-seating/', {
+                const response = await fetch('/api/admin/activate-dataset/', {
                     method: 'POST',
                     credentials: 'include'
                 });
 
                 const data = await response.json();
-                if (data.success) {
-                    showMessage(data.message || 'Seating generated successfully', 'success');
-                    seatingData = data.data;
-                    setTimeout(() => viewSeatingLayout(), 1000);
+                const isSuccess = data.status === 'success' || data.success === true;
+                const errorMessage = data.message || data.error || 'Activation failed';
+                
+                if (isSuccess) {
+                    showMessage(data.message || 'Dataset activated successfully!', 'success');
+                    document.getElementById('activeBtn').disabled = true;
+                    document.getElementById('activeBtn').style.background = '#9ca3af';
                 } else {
-                    showMessage(data.error || 'Generation failed', 'error');
+                    showMessage(errorMessage, 'error');
                 }
             } catch (error) {
-                showMessage('Network error', 'error');
+                console.error('Activation error:', error);
+                showMessage('Activation error: ' + error.message, 'error');
             }
         }
 
+        // View Faculty Assignments
+        function viewFacultyAssignments() {
+            window.location.href = '/admin/view-faculty-assignments/';
+        }
+
+        // Refresh Allocation - Clear everything for next exam
         async function refreshAllocation() {
-            if (!confirm('This will clear all existing allocations and regenerate new ones. Continue?')) return;
+            if (!confirm('⚠️ WARNING: This will delete all student seating and faculty assignments for a fresh start. Faculty master data will NOT be deleted. Continue?')) return;
 
             try {
                 const response = await fetch('/api/admin/refresh-allocation/', {
@@ -763,16 +802,25 @@
                 });
 
                 const data = await response.json();
-                if (data.success) {
-                    showMessage(data.message || 'Allocation refreshed successfully', 'success');
-                    seatingData = data.data;
-                    setTimeout(() => viewSeatingLayout(), 1000);
+                const isSuccess = data.status === 'success' || data.success === true;
+                const errorMessage = data.message || data.error || 'Refresh failed';
+                
+                if (isSuccess) {
+                    showMessage(data.message || 'Allocation refreshed successfully. Ready for next exam.', 'success');
+                    document.getElementById('activeBtn').disabled = true;
+                    document.getElementById('activeBtn').style.background = '#9ca3af';
                 } else {
-                    showMessage(data.error || 'Refresh failed', 'error');
+                    showMessage(errorMessage, 'error');
                 }
             } catch (error) {
-                showMessage('Network error', 'error');
+                console.error('Refresh error:', error);
+                showMessage('Refresh error: ' + error.message, 'error');
             }
+        }
+
+        // Manage Faculty Data
+        function manageFacultyData() {
+            window.location.href = '/admin/manage-faculty-data/';
         }
 
         async function viewSeatingLayout() {
@@ -885,6 +933,11 @@
                 console.error('Logout error:', error);
                 alert('Logout failed');
             }
+        }
+
+        // Navigate to Department & Count of Faculty page
+        function openDepartmentFacultyCount() {
+            window.location.href = '/api/admin/department_faculty_count/';
         }
 
         // Store selected exam type

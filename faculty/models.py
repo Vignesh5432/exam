@@ -29,7 +29,12 @@ class FacultyAssignment(models.Model):
         ('Evening', 'Evening'),
     ]
     
-    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE)
+    DUTY_TYPE_CHOICES = [
+        ('Hall', 'Hall Invigilation'),
+        ('Squad', 'Squad Duty'),
+    ]
+    
+    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name='assignments')
     # Using specific fields instead of FKs to exams for flexibility/speed in porting
     # But ideally should link to ExamRecord or a new ExamSession model.
     # For now, mirroring the "hall allocation" logic:
@@ -37,6 +42,23 @@ class FacultyAssignment(models.Model):
     exam_date = models.DateField()
     session = models.CharField(max_length=20, choices=SESSION_CHOICES)
     status = models.CharField(max_length=20, default='Confirmed')
+    duty_type = models.CharField(max_length=20, choices=DUTY_TYPE_CHOICES, default='Hall')
+    duties_remaining = models.IntegerField(default=5)
+    
+    # Substitution fields
+    is_available = models.BooleanField(default=True)
+    unavailability_reason = models.TextField(null=True, blank=True)
+    substitute_faculty = models.ForeignKey(Faculty, on_delete=models.SET_NULL, null=True, blank=True, related_name='substitute_assignments')
+    is_substituted = models.BooleanField(default=False)
     
     def __str__(self):
         return f"{self.faculty.name} - {self.exam_date} ({self.session})"
+
+class DepartmentRotationTracker(models.Model):
+    """Track the last position used for faculty selection in each department (bottom-to-top rotation)"""
+    department = models.CharField(max_length=100, unique=True)
+    last_index = models.IntegerField(default=-1)  # -1 means start from bottom
+    last_updated = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.department} - Last Index: {self.last_index}"

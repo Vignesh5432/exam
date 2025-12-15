@@ -1,22 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Availability{% endblock %}
+{% block title %}Faculty Availability{% endblock %}
 
 {% block content %}
 
-<div class="avail-container">
-
-    <!-- Top Right Logo -->
+<div class="page-wrapper">
     <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
         alt="College Logo">
 
-    <!-- Glass Card Wrapper -->
-    <div class="glass-card">
+    <div class="content-card">
+        <h1 class="page-heading">Faculty Availability</h1>
+        <p class="page-subtitle">Click to toggle your availability for invigilation</p>
+    </div>
 
-        <h2 class="page-title">Faculty Availability</h2>
-        <p class="sub-text">Click to toggle your availability for invigilation</p>
-
-        {% if availabilities %}
-        <table class="avail-table">
+    {% if availabilities %}
+    <div class="table-container">
+        <table>
             <thead>
                 <tr>
                     <th>Exam Date</th>
@@ -24,11 +22,10 @@
                     <th>Action</th>
                 </tr>
             </thead>
-
             <tbody>
                 {% for row in availabilities %}
-                <tr class="avail-row" id="row-{{ row.availability_id }}" data-id="{{ row.availability_id }}">
-                    <td class="date-cell">{{ row.exam_date }}</td>
+                <tr id="row-{{ row.availability_id }}">
+                    <td><strong>{{ row.exam_date }}</strong></td>
                     <td>
                         <span class="status-badge {% if row.is_available %}available{% else %}not-available{% endif %}"
                             id="status-{{ row.availability_id }}">
@@ -37,7 +34,7 @@
                     </td>
                     <td>
                         <button
-                            class="toggle-btn {% if row.is_available %}btn-mark-unavailable{% else %}btn-mark-available{% endif %}"
+                            class="btn {% if row.is_available %}btn-danger{% else %}btn-success{% endif %}"
                             onclick="toggleAvailability('{{ row.availability_id }}')"
                             id="btn-{{ row.availability_id }}">
                             {{ row.action_text }}
@@ -47,15 +44,18 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% else %}
-        <p style="color: #999; padding: 40px; font-size: 18px;">No availability records found.</p>
-        {% endif %}
+    </div>
+    {% else %}
+    <div class="content-card">
+        <p class="no-data">No availability records found.</p>
+    </div>
+    {% endif %}
 
-        <!-- Success Message -->
-        <div id="success-message" class="success-alert" style="display: none;">
-            <span id="success-text"></span>
+    <!-- Success Message -->
+    <div id="success-message" style="display: none; margin-top: 20px;">
+        <div class="alert-info">
+            <p id="success-text" style="margin: 0;"></p>
         </div>
-
     </div>
 </div>
 
@@ -73,367 +73,128 @@
         const statusBadge = document.getElementById(`status-${availabilityId}`);
         const btn = document.getElementById(`btn-${availabilityId}`);
 
-        // Determine current status based on class
         const currentStatus = statusBadge.classList.contains('available') ? 1 : 0;
-        const newStatus = currentStatus ? 0 : 1; // Toggle: 1->0, 0->1
+        const newStatus = currentStatus ? 0 : 1;
 
         console.log(`Current: ${currentStatus}, New: ${newStatus}`);
 
         const successMsg = document.getElementById('success-message');
         const successText = document.getElementById('success-text');
 
-        // --- CASE 1: Marking as NOT AVAILABLE -> Show Reason Box ---
         if (newStatus === 0) {
-            // Check if reason box already exists
             if (document.getElementById(`reason-area-${availabilityId}`)) {
                 return;
             }
 
-            // Create the reason row
             const reasonRow = document.createElement('tr');
             reasonRow.id = `reason-area-${availabilityId}`;
             reasonRow.innerHTML = `
-            <td colspan="3" style="padding: 15px; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
-                <label style="color:#fff; font-weight:600; display:block; margin-bottom:8px; text-align:left;">
+            <td colspan="3" style="padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                <label style="color:#1e293b; font-weight:600; display:block; margin-bottom:10px;">
                     ⚠️ Reason for Unavailability (This will trigger a substitute assignment):
                 </label>
                 <textarea id="reason-input-${availabilityId}" rows="3" 
-                        style="width:96%; padding:10px; border-radius:6px; border:1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-family:inherit;" 
-                        placeholder="E.g., Medical Leave, conference, family emergency..."></textarea>
-                <div style="margin-top:12px; text-align:right;">
-                    <button id="reason-cancel-${availabilityId}" class="toggle-btn" 
-                            style="margin-right:10px; background:#e74c3c; color:white; border:none;">Cancel</button>
-                    <button id="reason-confirm-${availabilityId}" class="toggle-btn" 
-                            style="background:#2ecc71; color:white; border:none;">Confirm & Submit</button>
+                    style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; color: #334155;"
+                    placeholder="Enter reason..."></textarea>
+                <div style="margin-top: 12px; display: flex; gap: 10px;">
+                    <button onclick="submitReason('${availabilityId}')" class="btn btn-danger" style="flex: 1;">
+                        Confirm Unavailable
+                    </button>
+                    <button onclick="cancelReason('${availabilityId}')" class="btn btn-secondary" style="flex: 1;">
+                        Cancel
+                    </button>
                 </div>
             </td>
-        `;
+            `;
+            row.after(reasonRow);
+        } else {
+            sendAvailabilityUpdate(availabilityId, newStatus, null);
+        }
+    }
 
-            // Insert AFTER the current row
-            row.insertAdjacentElement('afterend', reasonRow);
+    function submitReason(availabilityId) {
+        const reasonInput = document.getElementById(`reason-input-${availabilityId}`);
+        const reason = reasonInput.value.trim();
 
-            // Focus the textarea
-            setTimeout(() => document.getElementById(`reason-input-${availabilityId}`).focus(), 100);
-
-            // Bind buttons
-            document.getElementById(`reason-confirm-${availabilityId}`).onclick = function () {
-                const reasonInput = document.getElementById(`reason-input-${availabilityId}`);
-                const reason = reasonInput.value.trim();
-
-                if (!reason) {
-                    alert("Please provide a reason to proceed.");
-                    reasonInput.focus();
-                    return;
-                }
-
-                // Proceed with update
-                reasonRow.remove();
-                performUpdate(availabilityId, newStatus, reason);
-            };
-
-            document.getElementById(`reason-cancel-${availabilityId}`).onclick = function () {
-                reasonRow.remove();
-            };
-
-            return; // Stop here, wait for user input
+        if (reason === '') {
+            alert('Please provide a reason for unavailability.');
+            return;
         }
 
-        // --- CASE 2: Marking as AVAILABLE ---
-        performUpdate(availabilityId, newStatus, null);
+        sendAvailabilityUpdate(availabilityId, 0, reason);
+    }
 
-        // --- Helper Function to Call Server ---
-        function performUpdate(id, status, reason) {
-            // UI Loading State
-            btn.disabled = true;
-            btn.textContent = 'Updating...';
-            btn.style.opacity = '0.7';
+    function cancelReason(availabilityId) {
+        const reasonRow = document.getElementById(`reason-area-${availabilityId}`);
+        if (reasonRow) {
+            reasonRow.remove();
+        }
+    }
 
-            const payload = {
-                availability_id: id,
-                is_available: status
-            };
-            if (reason) payload.reason = reason;
+    function sendAvailabilityUpdate(availabilityId, newStatus, reason) {
+        const statusBadge = document.getElementById(`status-${availabilityId}`);
+        const btn = document.getElementById(`btn-${availabilityId}`);
+        const successMsg = document.getElementById('success-message');
+        const successText = document.getElementById('success-text');
 
-            fetch('/api/faculty/mark_availability/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+        fetch('/api/faculty/mark_availability/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({
+                availability_id: availabilityId,
+                is_available: newStatus,
+                reason: reason
             })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        // Update UI to match new state
-                        if (status === 1) {
-                            statusBadge.textContent = 'Available';
-                            statusBadge.className = 'status-badge available';
-                            btn.textContent = 'Mark Not Available';
-                            btn.className = 'toggle-btn btn-mark-unavailable';
-                        } else {
-                            statusBadge.textContent = 'Not Available';
-                            statusBadge.className = 'status-badge not-available';
-                            btn.textContent = 'Mark Available';
-                            btn.className = 'toggle-btn btn-mark-available';
-                        }
-
-                        // Show success
-                        successText.innerHTML = status === 1 ? '✅ Checked In!' : '✅ Marked Unavailable';
-
-                        if (data.substitutions && data.substitutions.length > 0) {
-                            let subHtml = '<div style="margin-top:10px; padding:10px; background:rgba(0,0,0,0.3); border-radius:5px; text-align:left;"><strong>🔄 Substitution Assigned:</strong><ul style="margin:5px 0 0 15px;">';
-                            data.substitutions.forEach(s => {
-                                subHtml += `<li>${s.substitute_faculty_name} assigned to Hall ${s.hall_number}</li>`;
-                            });
-                            subHtml += '</ul></div>';
-                            successText.innerHTML += subHtml;
-                            successMsg.style.display = 'block';
-                            setTimeout(() => { successMsg.style.display = 'none'; }, 10000); // 10s for subs
-                        } else {
-                            successMsg.style.display = 'block';
-                            setTimeout(() => { successMsg.style.display = 'none'; }, 3000);
-                        }
-
-                        // Update stats if present
-                        if (data.stats) {
-                            // ... (optional stat update logic, keeping simple to reduce errors) ...
-                        }
-
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (newStatus === 1) {
+                        statusBadge.textContent = 'Available';
+                        statusBadge.classList.remove('not-available');
+                        statusBadge.classList.add('available');
+                        btn.textContent = 'Mark Unavailable';
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-danger');
                     } else {
-                        alert("Error: " + data.message);
+                        statusBadge.textContent = 'Not Available';
+                        statusBadge.classList.remove('available');
+                        statusBadge.classList.add('not-available');
+                        btn.textContent = 'Mark Available';
+                        btn.classList.remove('btn-danger');
+                        btn.classList.add('btn-success');
+
+                        const reasonRow = document.getElementById(`reason-area-${availabilityId}`);
+                        if (reasonRow) reasonRow.remove();
                     }
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert("Network error occurred.");
-                })
-                .finally(() => {
-                    btn.disabled = false;
-                    btn.style.opacity = '1';
-                    // Restore button text if failed? (Not handling detailed revert here for simplicity)
-                });
+
+                    successText.textContent = data.message;
+                    successMsg.style.display = 'block';
+                    setTimeout(() => { successMsg.style.display = 'none'; }, 5000);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update availability. Please try again.');
+            });
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
         }
+        return cookieValue;
     }
 </script>
-
-<style>
-    body {
-        background: linear-gradient(135deg, #0800ff, #ffffff);
-        font-family: sans-serif;
-        min-height: 100vh;
-        margin: 0;
-        padding: 0;
-    }
-
-    /* Page Layout */
-    .avail-container {
-        width: 85%;
-        max-width: 1000px;
-        margin: 60px auto;
-        text-align: center;
-        position: relative;
-    }
-
-    /* Logo */
-    .top-right-logo {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        width: 180px;
-        border-radius: 10px;
-        z-index: 10;
-    }
-
-    /* Glass Box */
-    .glass-card {
-        backdrop-filter: blur(18px);
-        background: rgba(255, 255, 255, 0.15);
-        padding: 50px 40px;
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-        transition: .2s;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .glass-card:hover {
-        transform: translateY(-3px);
-        background: rgba(255, 255, 255, 0.18);
-    }
-
-    /* Titles */
-    .page-title {
-        font-size: 42px;
-        font-weight: 700;
-        color: #fff;
-        margin: 0 0 12px 0;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .sub-text {
-        font-size: 18px;
-        opacity: .95;
-        color: #f0f0f0;
-        margin: 0 0 30px 0;
-    }
-
-    /* Table */
-    .avail-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    }
-
-    .avail-table thead {
-        background: rgba(102, 126, 234, 0.25);
-    }
-
-    .avail-table thead th {
-        color: #fff;
-        padding: 16px 12px;
-        font-size: 14px;
-        font-weight: 600;
-        border-bottom: 2px solid rgba(102, 126, 234, 0.5);
-        text-align: left;
-    }
-
-    .avail-table td {
-        padding: 14px 12px;
-        font-size: 14px;
-        color: #f0f0f0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .avail-table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.06);
-        transition: .2s ease;
-    }
-
-    .date-cell {
-        font-weight: 500;
-        color: #fff;
-    }
-
-    /* Status Badge */
-    .status-badge {
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: 13px;
-        display: inline-block;
-    }
-
-    .status-badge.available {
-        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-        color: #fff;
-        box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
-    }
-
-    .status-badge.not-available {
-        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-        color: #fff;
-        box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
-    }
-
-    /* Toggle Button */
-    .toggle-btn {
-        padding: 8px 16px;
-        border: none;
-        border-radius: 6px;
-        font-weight: 600;
-        font-size: 12px;
-        cursor: pointer;
-        transition: .3s ease;
-        border: 2px solid transparent;
-    }
-
-    .toggle-btn:hover {
-        transform: scale(1.05);
-    }
-
-    .toggle-btn:disabled {
-        cursor: not-allowed;
-    }
-
-    .btn-mark-available {
-        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-        color: #fff;
-        box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
-    }
-
-    .btn-mark-available:hover {
-        box-shadow: 0 6px 15px rgba(46, 204, 113, 0.5);
-    }
-
-    .btn-mark-unavailable {
-        background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
-        color: #000;
-        box-shadow: 0 4px 10px rgba(241, 196, 15, 0.3);
-    }
-
-    .btn-mark-unavailable:hover {
-        box-shadow: 0 6px 15px rgba(241, 196, 15, 0.5);
-    }
-
-    /* Success Alert */
-    .success-alert {
-        margin-top: 20px;
-        padding: 15px 20px;
-        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-        color: #fff;
-        border-radius: 8px;
-        font-weight: 600;
-        animation: slideDown 0.3s ease;
-        box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
-    }
-
-    /* Animation */
-    @keyframes slideDown {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .avail-container {
-            width: 90%;
-            margin: 40px auto;
-        }
-
-        .glass-card {
-            padding: 30px 20px;
-        }
-
-        .page-title {
-            font-size: 32px;
-        }
-
-        .avail-table thead th {
-            font-size: 12px;
-            padding: 12px 8px;
-        }
-
-        .avail-table td {
-            font-size: 12px;
-            padding: 10px 8px;
-        }
-
-        .toggle-btn {
-            padding: 6px 12px;
-            font-size: 11px;
-        }
-
-        .top-right-logo {
-            width: 140px;
-        }
-    }
-</style>
 
 {% endblock %}

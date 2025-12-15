@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Assignments - Admin View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 16px 24px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            color: #1e293b;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .title-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .title-section h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .title-section p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.hall {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.squad {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .dept-badge {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='/api/admin/dashboard/'">← Back</button>
+        Faculty Assignment Dashboard
+    </div>
+
+    <div class="container">
+        <div class="title-section">
+            <h1>Faculty → Hall Assignments</h1>
+            <p>View all faculty members assigned to examination halls</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="label">Total Assignments</div>
+                <div class="value">{{ total_assignments }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Hall Invigilation</div>
+                <div class="value">{{ hall_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Squad Duties</div>
+                <div class="value">{{ squad_count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Unique Faculty</div>
+                <div class="value">{{ unique_faculty }}</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            {% if assignments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Faculty Name</th>
+                        <th>Faculty ID</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Assigned Hall</th>
+                        <th>Exam Date</th>
+                        <th>Session</th>
+                        <th>Duty Type</th>
+                        <th>Duties Remaining</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr>
+                        <td><strong>{{ assignment.faculty.name }}</strong></td>
+                        <td>{{ assignment.faculty.faculty_id }}</td>
+                        <td><span class="dept-badge">{{ assignment.faculty.department }}</span></td>
+                        <td>{{ assignment.faculty.designation }}</td>
+                        <td><strong>{{ assignment.hall_number }}</strong></td>
+                        <td>{{ assignment.exam_date|date:"d M Y" }}</td>
+                        <td>{{ assignment.session }}</td>
+                        <td><span class="badge {{ assignment.duty_type|lower }}">{{ assignment.duty_type }}</span></td>
+                        <td>{{ assignment.duties_remaining }}</td>
+                        <td><span class="badge confirmed">{{ assignment.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3>No Faculty Assignments Found</h3>
+                <p>Upload faculty data from the admin dashboard to see assignments here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

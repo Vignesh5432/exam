@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Allocation Status{% endblock %}
+
+{% block content %}
+
+<div class="alloc-wrapper">
+
+    <!-- Top Right Logo -->
+    <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
+        alt="College Logo">
+
+    <!-- Glass Container -->
+    <div class="glass-card">
+        <h2 class="alloc-heading">Allocation Status Overview</h2>
+        <p class="alloc-sub">Complete summary of your exam assignments</p>
+
+        <div class="status-grid">
+
+            <div class="status-card stat-confirm">
+                <h3>{{ stats.confirmed }}</h3>
+                <span>Confirmed</span>
+            </div>
+
+            <div class="status-card stat-pending">
+                <h3>{{ stats.pending }}</h3>
+                <span>Pending</span>
+            </div>
+
+            <div class="status-card stat-cancel">
+                <h3>{{ stats.cancelled }}</h3>
+                <span>Cancelled</span>
+            </div>
+
+            <div class="status-card"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h3>{{ stats.total }}</h3>
+                <span>Total Assignments</span>
+            </div>
+
+        </div>
+
+        <!-- Hall Summary Table -->
+        <div class="table-section">
+            <h3>Hall Assignment Summary</h3>
+            {% if hall_summary %}
+            <div style="overflow-x: auto;">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Hall</th>
+                            <th>Floor</th>
+                            <th>Faculty Assigned</th>
+                            <th>Students Assigned</th>
+                            <th>Exam Date</th>
+                            <th>Session</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hall in hall_summary %}
+                        <tr>
+                            <td><strong>{{ hall.hall }}</strong></td>
+                            <td>{{ hall.floor }}</td>
+                            <td>{{ hall.faculty }}</td>
+                            <td><strong>{{ hall.students }}</strong></td>
+                            <td>{{ hall.exam_date }}</td>
+                            <td><span
+                                    style="background: #667eea; color: white; padding: 4px 8px; border-radius: 4px;">{{
+                                    hall.session | upper }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No hall assignments found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #0800ff, #ffffff);
+        font-family: "sans-serif", sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* PAGE WRAPPER - properly centered */
+    .alloc-wrapper {
+        width: 85%;
+        max-width: 1000px;
+        margin: 60px auto;
+        text-align: center;
+        position: relative;
+        padding: 20px 0;
+    }
+
+    /* LOGO */
+    .top-right-logo {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        width: 180px;
+        border-radius: 10px;
+        z-index: 10;
+    }
+
+    /* GLASS CARD */
+    .glass-card {
+        backdrop-filter: blur(18px);
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 50px 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        transition: .2s;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* TITLE */
+    .alloc-heading {
+        font-size: 42px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0 0 12px 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .alloc-sub {
+        font-size: 18px;
+        opacity: .95;
+        margin: 0 0 35px 0;
+        color: #f0f0f0;
+    }
+
+    /* GRID - Properly centered */
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 25px;
+        justify-items: center;
+        margin-bottom: 40px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* STATUS CARDS */
+    .status-card {
+        width: 165px;
+        padding: 25px 20px;
+        border-radius: 15px;
+        color: #fff;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        text-align: center;
+        cursor: pointer;
+        transition: .3s ease;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .status-card:hover {
+        transform: scale(1.08) translateY(-5px);
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.30);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .status-card h3 {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+    }
+
+    .status-card span {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.95;
+    }
+
+    /* CARD COLORS */
+    .stat-confirm {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        border-left: 5px solid #fff;
+    }
+
+    .stat-pending {
+        background: linear-gradient(135deg, #f1c40f 0%, #d4ac0d 100%);
+        border-left: 5px solid #fff;
+        color: #000;
+    }
+
+    .stat-cancel {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        border-left: 5px solid #fff;
+    }
+
+    /* TABLE SECTION */
+    .table-section {
+        margin-top: 45px;
+        text-align: left;
+    }
+
+    .table-section h3 {
+        font-size: 24px;
+        color: #fff;
+        margin: 0 0 20px 0;
+        text-align: center;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* TABLE STYLING */
+    .dash-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .dash-table thead {
+        background: rgba(102, 126, 234, 0.25);
+    }
+
+    .dash-table th {
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #fff;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.5);
+        font-size: 14px;
+    }
+
+    .dash-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #f0f0f0;
+        font-size: 13px;
+    }
+
+    .dash-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.06);
+        transition: .2s ease;
+    }
+
+    .dash-table strong {
+        color: #fff;
+        font-weight: 700;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        color: #999;
+        padding: 40px 20px;
+        font-size: 16px;
+    }
+
+    /* ANIMATION */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .glass-card {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .alloc-wrapper {
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        .glass-card {
+            padding: 30px 20px;
+        }
+
+        .alloc-heading {
+            font-size: 32px;
+        }
+
+        .status-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .status-card {
+            width: 100%;
+        }
+
+        .top-right-logo {
+            width: 140px;
+        }
+    }
+</style>
+
+{% endblock %}

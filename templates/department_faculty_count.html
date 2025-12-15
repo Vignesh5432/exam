@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department & Count of Faculty</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .back-btn {
+            background: white;
+            color: #1e293b;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e293b;
+            box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .submit-btn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background: #0f172a;
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-card {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .results-card.show {
+            display: block;
+        }
+
+        .results-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .faculty-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .faculty-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: grid;
+            grid-template-columns: 0.8fr 2fr 1fr 1.2fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .faculty-id {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 13px;
+        }
+
+        .faculty-name {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .faculty-dept {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .faculty-hall {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            padding: 6px 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .faculty-hall.unassigned {
+            color: #94a3b8;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .faculty-list-header {
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: grid;
+            grid-template-columns: 0.8fr 2fr 1fr 1.2fr;
+            gap: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Department & Count of Faculty</h1>
+        <button class="back-btn" onclick="window.location.href='/api/admin/dashboard/'">
+            ← Back to Dashboard
+        </button>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+
+        <div class="card">
+            <h2>Select Department & Faculty Count</h2>
+            <p>Choose a department and specify the number of faculty members needed. Faculty will be selected using bottom-to-top rotation.</p>
+
+            <div class="info-box">
+                <strong>📌 How it works:</strong>
+                • Faculty are selected from bottom to top of the department list<br>
+                • Already assigned faculty for today are automatically skipped<br>
+                • Selection continues from the last position (rotation mechanism)
+            </div>
+
+            <form id="facultyForm" onsubmit="fetchFaculty(event)">
+                <div id="departmentRows">
+                    <!-- Department rows will be dynamically added here -->
+                </div>
+                
+                <button type="button" class="add-dept-btn" onclick="addDepartmentRow()" style="margin-bottom: 20px; background: #16a34a; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    ➕ Add Department
+                </button>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    🎯 Fetch Faculty Members
+                </button>
+            </form>
+
+            <div id="resultsCard" class="results-card">
+                <h3>Selected Faculty Members (<span id="facultyCount">0</span>)</h3>
+                <div id="facultyList" class="faculty-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rowCount = 0;
+        
+        // Add first row on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            addDepartmentRow();
+        });
+        
+        function addDepartmentRow() {
+            rowCount++;
+            const container = document.getElementById('departmentRows');
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'form-row dept-row';
+            rowDiv.id = `dept-row-${rowCount}`;
+            rowDiv.style.marginBottom = '16px';
+            rowDiv.style.padding = '16px';
+            rowDiv.style.background = '#f8fafc';
+            rowDiv.style.borderRadius = '8px';
+            rowDiv.style.border = '1px solid #e2e8f0';
+            rowDiv.style.display = 'grid';
+            rowDiv.style.gridTemplateColumns = '1.5fr 1fr auto';
+            rowDiv.style.gap = '16px';
+            rowDiv.style.alignItems = 'end';
+            
+            rowDiv.innerHTML = `
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Department</label>
+                    <select name="department[]" required>
+                        <option value="">-- Select Department --</option>
+                        <option value="AIML">AIML - Artificial Intelligence & Machine Learning</option>
+                        <option value="CYS">CYS - Cyber Security</option>
+                        <option value="CSE">CSE - Computer Science & Engineering</option>
+                        <option value="AIDS">AIDS - Artificial Intelligence & Data Science</option>
+                        <option value="CSBS">CSBS - Computer Science & Business Systems</option>
+                        <option value="MECH">MECH - Mechanical Engineering</option>
+                        <option value="ECE">ECE - Electronics & Communication Engineering</option>
+                        <option value="MBA">MBA - Master of Business Administration</option>
+                        <option value="S&H">S&H - Science & Humanities</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Faculty Count</label>
+                    <input type="number" name="count[]" min="1" max="100" required placeholder="Count">
+                </div>
+                <button type="button" onclick="removeDepartmentRow(${rowCount})" style="background: #ef4444; color: white; border: none; padding: 12px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    ✕
+                </button>
+            `;
+            
+            container.appendChild(rowDiv);
+        }
+        
+        function removeDepartmentRow(id) {
+            const rows = document.querySelectorAll('.dept-row');
+            if (rows.length > 1) {
+                document.getElementById(`dept-row-${id}`).remove();
+            } else {
+                alert('At least one department must be present');
+            }
+        }
+        
+        async function fetchFaculty(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const message = document.getElementById('message');
+            const resultsCard = document.getElementById('resultsCard');
+
+            // Collect all department rows
+            const departments = [];
+            const deptRows = document.querySelectorAll('.dept-row');
+            
+            deptRows.forEach(row => {
+                const dept = row.querySelector('select[name="department[]"]').value;
+                const count = row.querySelector('input[name="count[]"]').value;
+                if (dept && count) {
+                    departments.push({
+                        department: dept,
+                        count: parseInt(count)
+                    });
+                }
+            });
+            
+            if (departments.length === 0) {
+                message.textContent = 'Please select at least one department';
+                message.className = 'message error show';
+                return;
+            }
+
+            // Disable button
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Fetching Faculty...';
+
+            // Hide previous results
+            resultsCard.classList.remove('show');
+            message.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/admin/fetch_department_faculty/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        departments: departments
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show success message
+                    message.textContent = data.message;
+                    message.className = 'message success show';
+
+                    // Display faculty list
+                    displayFacultyList(data.faculty_list);
+                } else {
+                    // Show error message
+                    message.textContent = data.message || 'Failed to fetch faculty members';
+                    message.className = 'message error show';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                message.textContent = 'An error occurred while fetching faculty members';
+                message.className = 'message error show';
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🎯 Fetch Faculty Members';
+            }
+        }
+
+        function displayFacultyList(facultyList) {
+            const resultsCard = document.getElementById('resultsCard');
+            const facultyListDiv = document.getElementById('facultyList');
+            const facultyCount = document.getElementById('facultyCount');
+
+            if (!facultyList || facultyList.length === 0) {
+                facultyListDiv.innerHTML = '<p style="text-align: center; color: #64748b;">No faculty members found.</p>';
+                facultyCount.textContent = '0';
+                resultsCard.classList.add('show');
+                return;
+            }
+
+            facultyCount.textContent = facultyList.length;
+
+            // Create header row
+            const headerHTML = `
+                <div class="faculty-list-header">
+                    <div>Employee Code</div>
+                    <div>Name</div>
+                    <div>Department</div>
+                    <div>Assigned Hall</div>
+                </div>
+            `;
+
+            // Create faculty rows
+            const facultyHTML = facultyList.map(faculty => {
+                const hallClass = faculty.hall === 'Unassigned' ? 'faculty-hall unassigned' : 'faculty-hall';
+                return `
+                    <div class="faculty-item">
+                        <div class="faculty-id">${faculty.emp_code}</div>
+                        <div class="faculty-name">${faculty.name}</div>
+                        <div class="faculty-dept">${faculty.department}</div>
+                        <div class="${hallClass}">${faculty.hall}</div>
+                    </div>
+                `;
+            }).join('');
+
+            facultyListDiv.innerHTML = headerHTML + facultyHTML;
+            resultsCard.classList.add('show');
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Student Hall Seating{% endblock %}
+
+{% block content %}
+
+<div class="dash-wrapper">
+    <img class="top-right-logo" src="https://www.kgkite.ac.in/wp-content/uploads/2025/04/KiTE-logo-01.webp?x92953"
+        alt="College Logo">
+
+    <div class="glass-card">
+        <h2 class="dash-heading">Student Hall Seating</h2>
+        <p style="color: #bbb; margin-bottom: 20px;">Students assigned to your hall for today</p>
+
+        {% if hall_info %}
+        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                <div>
+                    <p style="color: #999; font-size: 14px;">Hall Number</p>
+                    <p style="font-size: 24px; font-weight: bold; color: #fff;">{{ hall_info.hall_number }}</p>
+                </div>
+                <div>
+                    <p style="color: #999; font-size: 14px;">Session</p>
+                    <p style="font-size: 24px; font-weight: bold; color: #fff;">{{ hall_info.session }}</p>
+                </div>
+                <div>
+                    <p style="color: #999; font-size: 14px;">Total Students</p>
+                    <p style="font-size: 24px; font-weight: bold; color: #4facfe;">{{ hall_info.total_students }}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if students %}
+        <div style="overflow-x: auto;">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Seat No.</th>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><strong>{{ student.exam_seat_number }}</strong></td>
+                        <td>{{ student.register_no }}</td>
+                        <td>{{ student.student_name }}</td>
+                        <td>{{ student.course_code }}</td>
+                        <td>{{ student.course_title }}</td>
+                        <td><span class="badge" style="background: #667eea; color: white; padding: 4px 8px; border-radius: 4px;">{{ student.department }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #999; padding: 40px;">No students assigned to this hall yet.</p>
+        {% endif %}
+
+        {% else %}
+        <div style="text-align: center; padding: 60px; background: rgba(0,0,0,0.2); border-radius: 12px;">
+            <p style="font-size: 20px; color: #f1c40f; margin-bottom: 10px;">📋 No Hall Assigned Today</p>
+            <p style="color: #bbb;">You have no student hall seating assigned for today ({{ today|date:"d M Y" }}).</p>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="{% url 'faculty_dashboard' %}" 
+               style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                      color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,11 @@
+faculty_id,name,department,designation,duties_remaining,exam_date,session
+FAC001,Dr. John Smith,Computer Science,Assistant Professor,5,2025-12-15,Morning
+FAC002,Dr. Mary Johnson,Mathematics,Assistant Professor,4,2025-12-15,Morning
+FAC003,Prof. Robert Williams,Physics,Professor,3,2025-12-15,Morning
+FAC004,Dr. Sarah Brown,Chemistry,Assistant Professor,5,2025-12-15,Morning
+FAC005,Dr. James Davis,Computer Science,Associate Professor,4,2025-12-15,Morning
+FAC006,Prof. Patricia Wilson,Mathematics,HOD,2,2025-12-15,Morning
+FAC007,Prof. Michael Anderson,Physics,DEAN,1,2025-12-15,Morning
+FAC008,Dr. Linda Martinez,Chemistry,Assistant Professor,5,2025-12-15,Morning
+FAC009,Dr. David Garcia,Computer Science,Assistant Professor,5,2025-12-15,Evening
+FAC010,Dr. Jennifer Rodriguez,Mathematics,Assistant Professor,4,2025-12-15,Evening
