@@ -18,7 +18,7 @@ from datetime import date
 def create_admin_user():
     """Create the admin user if it doesn't exist"""
     username = 'Kgkite'
-    password = 'Kite@2025'
+    password = 'password123'
     
     if User.objects.filter(username=username).exists():
         print(f'Admin user "{username}" already exists')
@@ -43,7 +43,7 @@ def create_sample_data():
             'student_name': 'Dharshini',
             'course_code': 'CS101',
             'course_title': 'Introduction to Computer Science',
-            'exam_date': date(2025, 12, 09),
+            'exam_date': date(2025, 12, 9),
             'exam_session': 'Morning',
             'exam_hall_number': 'H101',
             'exam_seat_number': 'S001',
@@ -54,11 +54,11 @@ def create_sample_data():
             'student_name': 'Ranjith',
             'course_code': 'CS101',
             'course_title': 'Introduction to Computer Science',
-            'exam_date': date(2025, 12, 09),
+            'exam_date': date(2025, 12, 9),
             'exam_session': 'Morning',
             'exam_hall_number': 'H101',
             'exam_seat_number': 'S002',
-            'date_of_birth': date(2007, 01, 11),
+            'date_of_birth': date(2007, 1, 11),
         },
         {
             'register_no': '711724UAM118',
@@ -80,7 +80,7 @@ def create_sample_data():
             'exam_session': 'Morning',
             'exam_hall_number': 'H103',
             'exam_seat_number': 'S030',
-            'date_of_birth': date(2005, 09, 19),
+            'date_of_birth': date(2005, 9, 19),
         },
         {
             'register_no': '711724UAM134',
@@ -127,5 +127,5 @@ if __name__ == '__main__':
     print('\nYou can now run: python manage.py runserver')
     print('Admin credentials:')
     print('  Username: Kgkite')
-    print('  Password: Kite@2025')
+    print('  Password: password123')
 

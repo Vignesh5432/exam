@@ -505,107 +505,68 @@
     <div class="container">
         <div id="message" class="message"></div>
 
-        <!-- Floor Selection View -->
-        <div id="floorView" class="floor-selection">
-            <h2 class="view-title">Which floor?</h2>
-            <div id="floorButtons"></div>
+        <!-- Main Admin Control Panel -->
+        <div class="floor-selection">
+            <h2 class="view-title">Admin Dashboard</h2>
 
-            <!-- Admin Controls -->
-            <div class="admin-controls">
-                <h3>Admin Controls</h3>
-                <button class="action-btn" onclick="document.getElementById('excelFile').click()">
-                    📤 Upload Student Seating
-                </button>
-                <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;" onchange="uploadStudentSeating()" />
-                
+            <div class="admin-controls" style="margin-top: 0; border-top: none; padding-top: 0;">
+
+                <!-- 1. Upload Student Seating -->
+                <div style="margin-bottom: 16px;">
+                    <button class="action-btn" onclick="document.getElementById('excelFile').click()">
+                        📤 1. Upload Student Seating (Excel)
+                    </button>
+                    <!-- UPDATED: accept .xlsx and .xls -->
+                    <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;"
+                        onchange="uploadStudentSeating()" />
+                    <p id="uploadStatus" style="font-size: 12px; color: #64748b; margin-top: 4px; display: none;">
+                        Uploading...</p>
+                </div>
+
+                <!-- 2. Department & Count -->
                 <button class="action-btn" onclick="openDepartmentFacultyCount()" style="background: #06b6d4;">
-                    🏢 Department & Count of Faculty
+                    🏢 2. Department & Count of Faculty
                 </button>
-                
-                <button class="action-btn" id="activeBtn" onclick="activateDataset()" style="background: #10b981;" disabled>
-                    ✅ Active
+
+                <!-- 3. Active Toggle -->
+                <button class="action-btn" id="activeBtn" onclick="activateDataset()" style="background: #ef4444;"
+                    disabled>
+                    ✅ 3. Active (Inactive)
                 </button>
-                
+                <p style="font-size: 11px; color: #64748b; margin-bottom: 12px;">* Becomes enabled after upload. Click
+                    to make visible to students.</p>
+
+                <!-- 4. View Faculty Assignments -->
                 <button class="action-btn" onclick="viewFacultyAssignments()" style="background: #8b5cf6;">
-                    📋 View Faculty Assignments
+                    📋 4. View Faculty Assignments
                 </button>
-                
+
+                <!-- 5. Refresh Allocation -->
                 <button class="action-btn" onclick="refreshAllocation()" style="background: #f59e0b;">
-                    🔄 Refresh Allocation
+                    🔄 5. Refresh Allocation
                 </button>
-                
+
+                <!-- 6. Faculty Data -->
                 <button class="action-btn" onclick="manageFacultyData()" style="background: #6366f1;">
-                    👨‍🏫 Faculty Data
+                    👨‍🏫 6. Faculty Data
                 </button>
+
             </div>
         </div>
 
-        <!-- Room Grid View -->
-        <div id="roomView" class="room-grid-view hidden">
-            <div class="room-grid-header">
-                <button class="back-btn" onclick="backToFloors()">←</button>
-                <h2 id="floorTitle">Floor 2</h2>
-                <div class="subtitle" id="selectedCount">2 SELECTED</div>
-            </div>
-            <div id="roomGrid" class="room-grid"></div>
-        </div>
     </div>
 
-    <!-- Bottom Bar (only shown in room view) -->
-    <div id="bottomBar" class="bottom-bar hidden">
-        <span class="info">Block <span id="blockCount">0</span> halls?</span>
-        <button class="ok-btn" onclick="backToFloors()">OK</button>
-    </div>
-
-    <!-- Visual Seating Layout -->
-    <div id="seatingView" class="seating-visual hidden">
-        <div class="seating-header">
-            <button class="back-btn" onclick="backToFloors()" style="position: static; transform: none;">← Back</button>
-            <h2>Seating Arrangement</h2>
-            <div class="stats">
-                <span id="totalAllocated">0 students allocated</span>
-            </div>
-        </div>
-
-        <!-- Department Legend -->
-        <div class="dept-legend">
-            <div class="legend-item">
-                <div class="legend-color uam"></div>
-                <span>UAM - Applied Mathematics</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color ucs"></div>
-                <span>UCS - Computer Science</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color uph"></div>
-                <span>UPH - Physics</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color uch"></div>
-                <span>UCH - Chemistry</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color uec"></div>
-                <span>UEC - Electronics</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color uad"></div>
-                <span>UAD - Other Departments</span>
-            </div>
-        </div>
-
-        <div id="seatingContent" class="loading">Loading seating data...</div>
-    </div>
+    <!-- Hidden elements required for existing JS compatibility if needed, though we are removing dependencies -->
+    <div id="floorView" class="hidden"></div>
+    <div id="roomView" class="hidden"></div>
+    <div id="seatingView" class="hidden"></div>
 
     <script>
-        let rooms = [];
-        let currentFloor = null;
-        let seatingData = null;
+        // CLEANED UP SCRIPT - No Floor Implementation
 
-        // Load rooms on page load
         document.addEventListener('DOMContentLoaded', () => {
-            loadRooms();
+            // Check active status on load
+            checkActiveStatus();
         });
 
         function showMessage(text, type) {
@@ -616,147 +577,83 @@
             setTimeout(() => msg.style.display = 'none', 5000);
         }
 
-        async function loadRooms() {
+        async function checkActiveStatus() {
             try {
-                const response = await fetch('/api/admin/rooms/', {
-                    credentials: 'include'
-                });
+                const response = await fetch('/api/admin/active-status/');
                 const data = await response.json();
-                if (data.success) {
-                    rooms = data.data;
-                    renderFloors();
+                const btn = document.getElementById('activeBtn');
+
+                if (data.is_active) {
+                    btn.disabled = true;
+                    btn.style.background = '#10b981'; // Green
+                    btn.innerHTML = '✅ 3. Active (enabled)';
+                } else if (data.has_data) {
+                    btn.disabled = false; // Enable if data exists but not active
+                    btn.style.background = '#ef4444'; // Red
+                    btn.innerHTML = '🔴 3. Active (Click to Activate)';
+                } else {
+                    btn.disabled = true;
+                    btn.style.background = '#9ca3af'; // Grey
+                    btn.innerHTML = '⚪ 3. Active (No Data)';
                 }
-            } catch (error) {
-                showMessage('Failed to load rooms', 'error');
+            } catch (e) {
+                console.log("Status check failed", e);
             }
         }
 
-        function renderFloors() {
-            const floorMap = { 'G': 'Ground', '1': '1st', '2': '2nd', '3': '3rd', '4': '4th', '5': '5th' };
-            const floors = ['G', '1', '2', '3', '4', '5'];
-            const container = document.getElementById('floorButtons');
-            container.innerHTML = '';
-
-            if (rooms.length === 0) {
-                container.innerHTML = '<p style="text-align: center; color: #64748b; padding: 20px;">No rooms found. Run setup_rooms.py to create default rooms.</p>';
-                return;
-            }
-
-            floors.forEach(floor => {
-                const floorRooms = rooms.filter(r => r.room_number.startsWith(floor));
-                if (floorRooms.length === 0) return;
-
-                const selectedCount = floorRooms.filter(r => r.is_available).length;
-
-                const btn = document.createElement('button');
-                btn.className = 'floor-btn';
-                btn.onclick = () => showFloor(floor);
-                btn.innerHTML = `
-                    <span>${floorMap[floor] || floor} Floor</span>
-                    <span class="floor-badge">${selectedCount}/${floorRooms.length} Selected</span>
-                `;
-                container.appendChild(btn);
-            });
-        }
-
-        function showFloor(floor) {
-            currentFloor = floor;
-            const floorRooms = rooms.filter(r => r.room_number.startsWith(floor));
-            const selectedCount = floorRooms.filter(r => r.is_available).length;
-
-            const floorMap = { 'G': 'Ground', '1': '1st', '2': '2nd', '3': '3rd', '4': '4th', '5': '5th' };
-            document.getElementById('floorTitle').textContent = `${floorMap[floor] || floor} Floor`;
-            document.getElementById('selectedCount').textContent = `${selectedCount} SELECTED`;
-            document.getElementById('blockCount').textContent = selectedCount;
-
-            const grid = document.getElementById('roomGrid');
-            grid.innerHTML = '';
-
-            floorRooms.forEach(room => {
-                const card = document.createElement('div');
-                card.className = `room-card ${room.is_available ? 'selected' : ''}`;
-                card.onclick = () => toggleRoom(room.id);
-                card.innerHTML = `
-                    <div class="room-number">${room.room_number}</div>
-                    ${room.is_available ? '<div class="checkmark">✓</div>' : ''}
-                `;
-                grid.appendChild(card);
-            });
-
-            document.getElementById('floorView').classList.add('hidden');
-            document.getElementById('roomView').classList.remove('hidden');
-            document.getElementById('bottomBar').classList.remove('hidden');
-        }
-
-        function backToFloors() {
-            document.getElementById('floorView').classList.remove('hidden');
-            document.getElementById('roomView').classList.add('hidden');
-            document.getElementById('seatingView').classList.add('hidden');
-            document.getElementById('bottomBar').classList.add('hidden');
-            currentFloor = null;
-            renderFloors();
-        }
-
-        async function toggleRoom(roomId) {
-            try {
-                const response = await fetch(`/api/admin/rooms/${roomId}/toggle/`, {
-                    method: 'POST',
-                    credentials: 'include'
-                });
-                const data = await response.json();
-                if (data.success) {
-                    const room = rooms.find(r => r.id === roomId);
-                    if (room) {
-                        room.is_available = data.data.is_available;
-                        showFloor(currentFloor);
-                    }
-                }
-            } catch (error) {
-                showMessage('Failed to toggle room', 'error');
-            }
-        }
-
-        // Upload Student Seating Excel
         async function uploadStudentSeating() {
             const fileInput = document.getElementById('excelFile');
             const file = fileInput.files[0];
             if (!file) return;
 
+            const status = document.getElementById('uploadStatus');
+            status.style.display = 'block';
+            status.textContent = 'Uploading...';
+            status.style.color = '#64748b';
+
             const formData = new FormData();
             formData.append('file', file);
 
             try {
-                showMessage('Uploading student seating...', 'info');
+                // FIXED: Use the globally prioritized API endpoint
                 const response = await fetch('/api/admin/upload-student-seating/', {
                     method: 'POST',
-                    credentials: 'include',
-                    body: formData
+                    body: formData,
+                    credentials: 'include'
                 });
 
-                // Check if response is JSON
-                const contentType = response.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    throw new Error('Server returned non-JSON response. Please check if you are logged in as admin.');
+                // 1. Strict Content-Type Check
+                const contentType = response.headers.get("content-type") || "";
+                if (!contentType.includes("application/json")) {
+                    const text = await response.text();
+                    console.error("NON-JSON RESPONSE:", text);
+                    throw new Error("Server returned non-JSON response (likely HTML error page). Check console.");
                 }
 
+                // 2. Parse JSON
                 const data = await response.json();
-                // Support both 'status' and 'success' format
-                const isSuccess = data.status === 'success' || data.success === true;
-                const errorMessage = data.message || data.error || 'Upload failed';
-                
-                if (isSuccess) {
-                    showMessage(data.message || 'Student seating uploaded successfully. You can now assign faculty.', 'success');
-                    // Enable the Active button
-                    document.getElementById('activeBtn').disabled = false;
-                } else {
-                    showMessage(errorMessage, 'error');
-                }
-            } catch (error) {
-                console.error('Upload error:', error);
-                showMessage('Upload error: ' + error.message, 'error');
-            }
 
-            fileInput.value = '';
+                // 3. Handle Logical Errors
+                if (!response.ok) {
+                    const errorMsg = data.message || data.error || `Upload failed (${response.status})`;
+                    throw new Error(errorMsg);
+                }
+
+                // 4. Success
+                showMessage(data.message, 'success');
+                status.textContent = 'Upload Successful';
+                status.style.color = '#10b981';
+
+                checkActiveStatus();
+
+            } catch (error) {
+                console.error('Upload Error:', error);
+                showMessage(error.message, 'error');
+                status.textContent = 'Upload Failed';
+                status.style.color = '#ef4444';
+            } finally {
+                fileInput.value = '';
+            }
         }
 
         // Activate Dataset
@@ -772,7 +669,7 @@
                 const data = await response.json();
                 const isSuccess = data.status === 'success' || data.success === true;
                 const errorMessage = data.message || data.error || 'Activation failed';
-                
+
                 if (isSuccess) {
                     showMessage(data.message || 'Dataset activated successfully!', 'success');
                     document.getElementById('activeBtn').disabled = true;
@@ -804,7 +701,7 @@
                 const data = await response.json();
                 const isSuccess = data.status === 'success' || data.success === true;
                 const errorMessage = data.message || data.error || 'Refresh failed';
-                
+
                 if (isSuccess) {
                     showMessage(data.message || 'Allocation refreshed successfully. Ready for next exam.', 'success');
                     document.getElementById('activeBtn').disabled = true;

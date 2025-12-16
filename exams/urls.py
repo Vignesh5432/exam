@@ -23,9 +23,11 @@ urlpatterns = [
     path('admin/logout/', views.admin_logout, name='admin_logout'),
     
     # New Admin Module URLs
-    path('api/admin/upload-student-seating/', views.upload_student_seating, name='upload_student_seating'),
+    path('api/exams/upload-student-seating/', views.upload_student_seating, name='upload_student_seating'),
     path('api/admin/activate-dataset/', views.activate_dataset, name='activate_dataset'),
+    path('api/admin/active-status/', views.get_active_status, name='get_active_status'),
     path('api/admin/refresh-allocation/', views.refresh_allocation_new, name='refresh_allocation_new'),
-    path('admin/view-faculty-assignments/', views.view_faculty_assignments_page, name='view_faculty_assignments_page'),
-    path('admin/manage-faculty-data/', views.manage_faculty_data_page, name='manage_faculty_data_page'),
+    path('api/admin/view-faculty-assignments/', views.view_faculty_assignments_page, name='view_faculty_assignments_page'),
+    path('api/admin/faculty-data/', views.manage_faculty_data_page, name='manage_faculty_data_page'),
+    path('api/admin/fetch-faculty/', views.fetch_faculty_by_department, name='fetch_faculty_by_department'),
 ]

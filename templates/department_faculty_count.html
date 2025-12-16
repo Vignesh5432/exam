@@ -277,7 +277,8 @@
 
         <div class="card">
             <h2>Select Department & Faculty Count</h2>
-            <p>Choose a department and specify the number of faculty members needed. Faculty will be selected using bottom-to-top rotation.</p>
+            <p>Choose a department and specify the number of faculty members needed. Faculty will be selected using
+                bottom-to-top rotation.</p>
 
             <div class="info-box">
                 <strong>📌 How it works:</strong>
@@ -290,8 +291,9 @@
                 <div id="departmentRows">
                     <!-- Department rows will be dynamically added here -->
                 </div>
-                
-                <button type="button" class="add-dept-btn" onclick="addDepartmentRow()" style="margin-bottom: 20px; background: #16a34a; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+
+                <button type="button" class="add-dept-btn" onclick="addDepartmentRow()"
+                    style="margin-bottom: 20px; background: #16a34a; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
                     ➕ Add Department
                 </button>
 
@@ -309,12 +311,12 @@
 
     <script>
         let rowCount = 0;
-        
+
         // Add first row on page load
-        window.addEventListener('DOMContentLoaded', function() {
+        window.addEventListener('DOMContentLoaded', function () {
             addDepartmentRow();
         });
-        
+
         function addDepartmentRow() {
             rowCount++;
             const container = document.getElementById('departmentRows');
@@ -330,7 +332,7 @@
             rowDiv.style.gridTemplateColumns = '1.5fr 1fr auto';
             rowDiv.style.gap = '16px';
             rowDiv.style.alignItems = 'end';
-            
+
             rowDiv.innerHTML = `
                 <div class="form-group" style="margin-bottom: 0;">
                     <label>Department</label>
@@ -355,10 +357,10 @@
                     ✕
                 </button>
             `;
-            
+
             container.appendChild(rowDiv);
         }
-        
+
         function removeDepartmentRow(id) {
             const rows = document.querySelectorAll('.dept-row');
             if (rows.length > 1) {
@@ -367,7 +369,7 @@
                 alert('At least one department must be present');
             }
         }
-        
+
         async function fetchFaculty(event) {
             event.preventDefault();
 
@@ -376,21 +378,20 @@
             const resultsCard = document.getElementById('resultsCard');
 
             // Collect all department rows
-            const departments = [];
+            const deptList = [];
+            let totalCount = 0;
             const deptRows = document.querySelectorAll('.dept-row');
-            
+
             deptRows.forEach(row => {
                 const dept = row.querySelector('select[name="department[]"]').value;
                 const count = row.querySelector('input[name="count[]"]').value;
                 if (dept && count) {
-                    departments.push({
-                        department: dept,
-                        count: parseInt(count)
-                    });
+                    deptList.push(dept);
+                    totalCount += parseInt(count);
                 }
             });
-            
-            if (departments.length === 0) {
+
+            if (deptList.length === 0) {
                 message.textContent = 'Please select at least one department';
                 message.className = 'message error show';
                 return;
@@ -405,7 +406,8 @@
             message.classList.remove('show');
 
             try {
-                const response = await fetch('/api/admin/fetch_department_faculty/', {
+                // FIXED: Use the new API endpoint
+                const response = await fetch('/api/admin/fetch-faculty/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -413,27 +415,56 @@
                     },
                     credentials: 'include',
                     body: JSON.stringify({
-                        departments: departments
+                        departments: deptList,
+                        count: totalCount
                     })
                 });
 
                 const data = await response.json();
 
-                if (data.success) {
+                // Enhanced error handling
+                if (data.error) {
+                    // Backend returned an error
+                    console.error('Backend error:', data);
+                    let errorMsg = data.error;
+                    if (data.details) {
+                        errorMsg += `: ${data.details}`;
+                    }
+                    if (data.message) {
+                        errorMsg = data.message;
+                    }
+                    if (data.available_departments) {
+                        errorMsg += `\n\nAvailable departments: ${data.available_departments.join(', ')}`;
+                    }
+                    message.textContent = errorMsg;
+                    message.className = 'message error show';
+                    return;
+                }
+
+                if (response.ok && data.faculty) {
                     // Show success message
-                    message.textContent = data.message;
+                    message.textContent = `Successfully fetched ${data.faculty.length} faculty members.`;
                     message.className = 'message success show';
 
+                    // Map new API fields to display function expectations
+                    const mappedList = data.faculty.map(f => ({
+                        emp_code: f.employee_code,
+                        name: f.name,
+                        department: f.department,
+                        hall: 'Unassigned'
+                    }));
+
                     // Display faculty list
-                    displayFacultyList(data.faculty_list);
+                    displayFacultyList(mappedList);
                 } else {
-                    // Show error message
-                    message.textContent = data.message || 'Failed to fetch faculty members';
+                    // Unexpected response format
+                    console.error('Unexpected response:', data);
+                    message.textContent = 'Unexpected response from server. Check console for details.';
                     message.className = 'message error show';
                 }
             } catch (error) {
-                console.error('Error:', error);
-                message.textContent = 'An error occurred while fetching faculty members';
+                console.error('Fetch error:', error);
+                message.textContent = 'Network error or server unreachable. Check server logs and console.';
                 message.className = 'message error show';
             } finally {
                 // Re-enable button

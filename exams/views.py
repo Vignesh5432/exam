@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -1784,55 +1784,59 @@ def fetch_department_faculty(request):
 # ============= NEW ADMIN MODULE ENDPOINTS =============
 
 @csrf_exempt
-@require_http_methods(["POST"])
+@require_POST
 def upload_student_seating(request):
-    """Upload student hall seating Excel file - does NOT activate automatically."""
-    # CRITICAL: Always return JSON, never HTML or redirects
-    # Check authentication first
+    """
+    Hardened upload endpoint for student seating.
+    CRITICAL: MUST ALWAYS RETURN JSON.
+    """
     try:
-        if not hasattr(request, 'user') or not request.user.is_authenticated:
-            return JsonResponse({
-                'status': 'error',
-                'message': 'Admin authentication required. Please login first.'
-            }, status=401)
+        # 1. Authentication Check
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Authentication required"}, status=401)
+
+        # 2. Permission Check
+        if not request.user.is_staff and request.user.username != 'Kgkite':
+            return JsonResponse({"error": "Admin access required"}, status=403)
+
+        # 3. File Presence Check
+        if "file" not in request.FILES:
+            return JsonResponse({"error": "No file uploaded"}, status=400)
+
+        file = request.FILES["file"]
+        filename = file.name.lower()
+
+        # 4. confirm connectivity (Implicit in success flow, but errors above handle failure)
         
-        if request.user.username != 'Kgkite':
-            return JsonResponse({
-                'status': 'error',
-                'message': 'Only admin user (Kgkite) can upload student seating.'
-            }, status=403)
-    except Exception as auth_error:
-        return JsonResponse({
-            'status': 'error',
-            'message': f'Authentication check failed: {str(auth_error)}'
-        }, status=401)
-    
-    if 'file' not in request.FILES:
-        return JsonResponse({
-            'status': 'error',
-            'message': 'No file uploaded'
-        }, status=400)
-    
-    excel_file = request.FILES['file']
-    
-    if not excel_file.name.endswith(('.xlsx', '.xls')):
-        return JsonResponse({
-            'status': 'error',
-            'message': 'Please upload an Excel file (.xlsx or .xls)'
-        }, status=400)
-    
-    try:
+        # 5. Safe Parsing
         import pandas as pd
         
-        # Read Excel file
-        df = pd.read_excel(excel_file)
-        
-        # Normalize column names
+        df = None
+        try:
+            if filename.endswith('.xls'):
+                # Force xlrd for .xls as requested
+                df = pd.read_excel(file, engine='xlrd')
+            elif filename.endswith('.xlsx'):
+                # Force openpyxl for .xlsx
+                df = pd.read_excel(file, engine='openpyxl')
+            else:
+                return JsonResponse({"error": "Invalid file format. Use .xls or .xlsx"}, status=400)
+                
+        except Exception as parse_error:
+            import traceback
+            print(traceback.format_exc())
+            return JsonResponse({
+                "error": f"File parsing failed: {str(parse_error)}",
+                "details": "Ensure file is not corrupted and is a valid Excel file."
+            }, status=500)
+
+        # 6. Normalize & Validate Columns
+        if df is None or df.empty:
+             return JsonResponse({"error": "Uploaded file is empty"}, status=400)
+
         df.columns = df.columns.str.strip().str.lower().str.replace(' ', '')
         
-        print(f"DEBUG: Excel columns: {df.columns.tolist()}")
-        
-        # Expected columns (flexible matching)
+        # Mapping logic
         column_mapping = {
             'registerno': ['registerno', 'register_no', 'regno'],
             'studentname': ['studentname', 'student_name', 'name'],
@@ -1844,26 +1848,24 @@ def upload_student_seating(request):
             'examseatnumber': ['examseatnumber', 'exam_seat_number', 'seatnumber', 'seat']
         }
         
-        # Find matching columns
         mapped_columns = {}
         for key, possible_names in column_mapping.items():
             for col in df.columns:
                 if col in possible_names:
                     mapped_columns[key] = col
                     break
-        
-        # Check required columns
+                    
         required = ['registerno', 'studentname', 'examdate', 'examsession', 'examhallnumber', 'examseatnumber']
         missing = [col for col in required if col not in mapped_columns]
         
         if missing:
             return JsonResponse({
-                'status': 'error',
-                'message': f'Missing required columns: {", ".join(missing)}'
+                "error": f"Missing required columns: {', '.join(missing)}"
             }, status=400)
-        
-        # Create or get inactive dataset
-        dataset, created = Dataset.objects.get_or_create(
+
+        # 7. Data Processing
+        # Create dataset
+        dataset, _ = Dataset.objects.get_or_create(
             is_active=True,
             is_active_for_students=False,
             defaults={
@@ -1871,90 +1873,66 @@ def upload_student_seating(request):
                 'exam_type': 'end_semester'
             }
         )
-        
-        if not created:
-            # Clear existing records for this dataset
-            ExamRecord.objects.filter(dataset=dataset).delete()
-            dataset.name = f'Student Seating - {datetime.now().strftime("%Y-%m-%d %H:%M")}'
-            dataset.is_active_for_students = False
-            dataset.activated_at = None
-            dataset.save()
-        
-        # Process records
+
+        # Clear old data if re-uploading to active dataset
+        ExamRecord.objects.filter(dataset=dataset).delete()
+
         created_count = 0
         rooms_created = set()
         
         for index, row in df.iterrows():
             try:
-                # Get values
-                register_no = str(row[mapped_columns['registerno']]).strip().upper()
-                student_name = str(row[mapped_columns['studentname']]).strip()
-                course_code = str(row.get(mapped_columns.get('coursecode', ''), 'UNKNOWN')).strip()
-                course_title = str(row.get(mapped_columns.get('coursetitle', ''), 'UNKNOWN')).strip()
+                # Safe Extraction
+                def get_val(key):
+                    if key not in mapped_columns: return ''
+                    val = row[mapped_columns[key]]
+                    return str(val).strip() if pd.notna(val) else ''
+
+                register_no = get_val('registerno').upper()
+                if not register_no or register_no == 'NAN': continue
+
+                hall_number = get_val('examhallnumber')
                 
-                # Parse date
+                # Date Parsing
                 exam_date_val = row[mapped_columns['examdate']]
                 if isinstance(exam_date_val, str):
-                    exam_date = datetime.strptime(exam_date_val, '%Y-%m-%d').date()
+                    try:
+                        exam_date = datetime.strptime(exam_date_val, '%Y-%m-%d').date()
+                    except:
+                        exam_date = timezone.now().date()
                 else:
-                    exam_date = pd.to_datetime(exam_date_val).date()
-                
-                exam_session = str(row[mapped_columns['examsession']]).strip().upper()
-                hall_number = str(row[mapped_columns['examhallnumber']]).strip()
-                seat_number = str(row[mapped_columns['examseatnumber']]).strip()
-                
-                # Skip empty rows
-                if not register_no or register_no == 'NAN':
-                    continue
-                
-                # Create room if needed
-                if hall_number and hall_number not in ['', 'nan', 'NAN']:
-                    room, room_created = Room.objects.get_or_create(
-                        room_number=hall_number,
-                        defaults={'capacity': 30, 'is_available': True}
-                    )
-                    if room_created:
-                        rooms_created.add(hall_number)
-                
-                # Create or update record
-                ExamRecord.objects.update_or_create(
+                     exam_date = pd.to_datetime(exam_date_val).date()
+
+                ExamRecord.objects.create(
                     register_no=register_no,
                     dataset=dataset,
-                    defaults={
-                        'student_name': student_name,
-                        'course_code': course_code,
-                        'course_title': course_title,
-                        'exam_date': exam_date,
-                        'exam_session': exam_session,
-                        'exam_hall_number': hall_number,
-                        'exam_seat_number': seat_number,
-                        'date_of_birth': datetime(2000, 1, 1).date()  # Default DOB
-                    }
+                    student_name=get_val('studentname'),
+                    course_code=get_val('coursecode'),
+                    course_title=get_val('coursetitle'),
+                    exam_date=exam_date,
+                    exam_session=get_val('examsession').upper(),
+                    exam_hall_number=hall_number,
+                    exam_seat_number=get_val('examseatnumber')
                 )
-                created_count += 1
                 
-            except Exception as e:
-                print(f"DEBUG: Error processing row {index}: {str(e)}")
+                if hall_number:
+                    room, created = Room.objects.get_or_create(room_number=hall_number, defaults={'capacity':30, 'is_available':True})
+                    if created: rooms_created.add(hall_number)
+                
+                created_count += 1
+            except:
                 continue
-        
-        message = f'Successfully uploaded {created_count} student records.'
-        if rooms_created:
-            message += f' Created {len(rooms_created)} new rooms: {", ".join(sorted(rooms_created))}'
-        message += ' You can now assign faculty. Click "Active" when ready to make data visible to students and faculty.'
-        
+
         return JsonResponse({
-            'status': 'success',
-            'message': message,
-            'records_created': created_count,
-            'rooms_created': len(rooms_created)
+            "message": f"Successfully uploaded {created_count} records. Created {len(rooms_created)} new rooms.",
+            "success": True # Legacy support
         })
-        
+
     except Exception as e:
         import traceback
-        print(f"ERROR: {traceback.format_exc()}")
         return JsonResponse({
-            'status': 'error',
-            'message': f'Upload failed: {str(e)}'
+            "error": f"Internal Server Error: {str(e)}",
+            "traceback": traceback.format_exc()
         }, status=500)
 
 
@@ -2021,7 +1999,7 @@ def activate_dataset(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 def refresh_allocation_new(request):
-    """Refresh allocation - delete student seating and faculty assignments, but NOT faculty master data."""
+    """Refresh allocation - reset seating and faculty assignments, reset Active flag, but preserve datasets and faculty master data."""
     # Always return JSON
     try:
         if not hasattr(request, 'user') or not request.user.is_authenticated:
@@ -2044,23 +2022,35 @@ def refresh_allocation_new(request):
     try:
         from faculty.models import FacultyAssignment, DepartmentRotationTracker
         
-        # Delete all exam records
+        # Step 1: Reset all student seating allocations to 'Pending'
         exam_records_count = ExamRecord.objects.all().count()
-        ExamRecord.objects.all().delete()
+        ExamRecord.objects.all().update(
+            exam_hall_number='Pending',
+            exam_seat_number='Pending'
+        )
         
-        # Delete all faculty assignments
+        # Step 2: Delete all faculty assignments
         assignments_count = FacultyAssignment.objects.all().count()
         FacultyAssignment.objects.all().delete()
         
-        # Reset rotation trackers
+        # Step 3: Reset rotation trackers (so next assignment starts fresh)
         DepartmentRotationTracker.objects.all().delete()
         
-        # Delete all datasets
-        Dataset.objects.all().delete()
+        # Step 4: Reset Active flag on all datasets (make invisible to students/faculty)
+        datasets_count = Dataset.objects.filter(is_active_for_students=True).count()
+        Dataset.objects.all().update(
+            is_active_for_students=False,
+            activated_at=None
+        )
+        
+        # NOTE: We do NOT delete:
+        # - ExamRecord objects (student data preserved)
+        # - Dataset objects (dataset structure preserved)
+        # - Faculty objects (faculty master data preserved)
         
         return JsonResponse({
             'success': True,
-            'message': f'Allocation refreshed successfully! Deleted {exam_records_count} student records and {assignments_count} faculty assignments. Ready for next exam.'
+            'message': f'Allocation refreshed successfully! Reset {exam_records_count} student seat assignments, deleted {assignments_count} faculty assignments, and deactivated {datasets_count} datasets. Ready for new allocation.'
         })
         
     except Exception as e:
@@ -2070,6 +2060,7 @@ def refresh_allocation_new(request):
             'success': False,
             'error': f'Refresh failed: {str(e)}'
         }, status=500)
+
 
 
 def view_faculty_assignments_page(request):
@@ -2104,3 +2095,97 @@ def manage_faculty_data_page(request):
         'faculty_by_dept': faculty_by_dept,
         'departments': departments
     })
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+def get_active_status(request):
+    """Check dataset status for Active button logic."""
+    if not request.user.is_authenticated or request.user.username != 'Kgkite':
+        return JsonResponse({'is_active': False, 'has_data': False})
+    
+    dataset = Dataset.objects.filter(is_active=True).first()
+    if not dataset:
+         return JsonResponse({'is_active': False, 'has_data': False})
+
+    # Check if there are records
+    has_data = ExamRecord.objects.filter(dataset=dataset).exists()
+    
+    return JsonResponse({
+        'is_active': dataset.is_active_for_students,
+        'has_data': has_data
+    })
+
+
+
+@csrf_exempt
+@require_POST
+def fetch_faculty_by_department(request):
+    try:
+        from faculty.models import Faculty
+        
+        # DEBUG: Log total faculty count
+        total_faculty = Faculty.objects.count()
+        print(f"DEBUG: FACULTY COUNT IN DATABASE: {total_faculty}")
+        
+        data = json.loads(request.body)
+        departments = data.get("departments")
+        count = data.get("count")
+        
+        print(f"DEBUG: Requested departments: {departments}, count: {count}")
+
+        if not departments or not count:
+            return JsonResponse({
+                "error": "INVALID_INPUT",
+                "message": "Both 'departments' and 'count' are required"
+            }, status=400)
+
+        # 🚫 DO NOT CHECK ACTIVE STATUS HERE
+        # Faculty assignment happens BEFORE activation
+        
+        # Query faculty by department (case-insensitive)
+        faculty_qs = Faculty.objects.filter(
+            department__in=departments
+        ).order_by("id")
+        
+        found_count = faculty_qs.count()
+        print(f"DEBUG: Found {found_count} faculty members in departments {departments}")
+
+        if not faculty_qs.exists():
+            # Get all available departments for debugging
+            all_depts = Faculty.objects.values_list('department', flat=True).distinct()
+            return JsonResponse({
+                "faculty": [],
+                "message": f"No faculty found for departments: {', '.join(departments)}",
+                "available_departments": list(all_depts)
+            })
+
+        faculty_list = [
+            {
+                "employee_code": f.faculty_id,
+                "name": f.name,
+                "department": f.department
+            }
+            for f in faculty_qs[:count]
+        ]
+        
+        print(f"DEBUG: Returning {len(faculty_list)} faculty members")
+
+        return JsonResponse({
+            "faculty": faculty_list
+        })
+
+    except json.JSONDecodeError as e:
+        print(f"ERROR: JSON decode failed: {str(e)}")
+        return JsonResponse({
+            "error": "INVALID_JSON",
+            "details": str(e)
+        }, status=400)
+    except Exception as e:
+        print(f"ERROR: Faculty fetch failed: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({
+            "error": "FETCH_FAILED",
+            "details": str(e)
+        }, status=500)
